@@ -156,8 +156,15 @@ function ver(){
   else{est.textContent="Tocá el botón y elegí Permitir.";btn.textContent="Activar avisos"}
 }
 async function probar(){
-  const r=await navigator.serviceWorker.ready;
-  r.showNotification("💰 ¡Nueva venta! (prueba)",{body:"Así te va a llegar cada venta.",icon:"icono-192.png",badge:"icono-192.png",vibrate:[200,100,200],tag:"prueba"});
+  try{
+  est.textContent="Mandando aviso de prueba…";
+  const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error("sin servicio de fondo")),4000))]);
+  await r.showNotification("💰 ¡Nueva venta! (prueba)",{body:"Así te va a llegar cada venta.",icon:"icono-192.png",badge:"icono-192.png",vibrate:[200,100,200],tag:"prueba"});
+  est.textContent="✅ Aviso mandado. Si no lo ves arriba en el teléfono, mirá el paso de Chrome en el chat.";
+  }catch(e){
+    try{new Notification("💰 ¡Nueva venta! (prueba)",{body:"Así te va a llegar cada venta.",icon:"icono-192.png"});est.textContent="✅ Aviso mandado (modo simple).";}
+    catch(e2){est.textContent="❌ No salió el aviso: "+(e.message||e)+" / "+(e2.message||e2);}
+  }
 }
 btn.onclick=async()=>{
   if(Notification.permission==="granted"){probar();return}
