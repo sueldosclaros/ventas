@@ -59,6 +59,16 @@
   .aviso img{width:40px;height:40px}
   .aviso b{display:block}.aviso span{color:#cbd5e1;font-size:14px}
   .prueba{width:100%;margin-top:6px;background:#1e293b;border:1px dashed #475569;color:#cbd5e1;border-radius:12px;padding:12px;font-size:15px}
+  .vivos{display:flex;flex-direction:column;gap:10px;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+  .vitem{display:flex;align-items:center;gap:8px}
+  .vitem+.vitem{border-top:1px solid #1e293b;padding-top:10px}
+  .vitem b{font-size:17px}
+  .punto{width:10px;height:10px;border-radius:50%;background:#22c55e;position:relative;flex:none}
+  .punto::after{content:"";position:absolute;inset:0;border-radius:50%;background:#22c55e;animation:latir 1.6s ease-out infinite}
+  .punto.cero{background:#475569}.punto.cero::after{display:none}
+  @keyframes latir{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.8);opacity:0}}
+  .vpais{display:inline-flex;align-items:center;gap:4px;font-weight:700;margin-left:6px}
+  .vpais svg{width:22px;height:15px;border-radius:2px}
 </style>
 </head>
 <body>
@@ -72,6 +82,12 @@
   <div class="marca">
     <div class="marca-arriba"><img src="icono/dolar-alas-amarillas-transparente.png" alt=""><div><div class="nom">Tus ventas</div><div class="dir">Todos tus productos</div></div></div>
     <div class="marca-abajo">Cada venta te avisa en el teléfono con el sonido de monedas. Acá ves quién compró, de qué país y de qué anuncio vino.</div>
+  </div>
+
+  <div class="vivos">
+    <span class="vitem"><span class="punto cero" id="pT"></span><span><b id="nT">0</b> en la tienda ahora</span></span>
+    <span class="vitem"><span class="punto cero" id="pL"></span><span><b id="nL">0</b> en la landing</span><span id="bL"></span></span>
+    <span class="vitem"><span class="punto cero" id="pC"></span><span><b id="nC">0</b> en el checkout</span><span id="bC"></span></span>
   </div>
 
   <h2>Resumen general</h2>
@@ -171,6 +187,27 @@ btn.onclick=async()=>{
   const r=await Notification.requestPermission(); ver(); if(r==="granted")probar();
 };
 ver();
+})();
+</script>
+<script>
+// Visitas en vivo de la landing nueva: pregunta cada 5 segundos cuántos hay y de qué país.
+(function(){
+const S='https://metas-claras-visitas.metasclaras.workers.dev';
+// Banderas dibujadas: en Windows el emoji de bandera sale como letras
+const BAN={CO:'<rect width="30" height="10" fill="#FCD116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#CE1126"/>',
+DO:'<rect width="30" height="20" fill="#fff"/><rect width="13" height="8" fill="#002D62"/><rect x="17" width="13" height="8" fill="#CE1126"/><rect y="12" width="13" height="8" fill="#CE1126"/><rect x="17" y="12" width="13" height="8" fill="#002D62"/>',
+BR:'<rect width="30" height="20" fill="#009C3B"/><polygon points="15,2 28,10 15,18 2,10" fill="#FFDF00"/><circle cx="15" cy="10" r="4.5" fill="#002776"/>',
+AR:'<rect width="30" height="20" fill="#74ACDF"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2" fill="#F6B40E"/>',
+MX:'<rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE1126"/>',
+PE:'<rect width="10" height="20" fill="#D91023"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#D91023"/>',
+CL:'<rect width="30" height="20" fill="#fff"/><rect y="10" width="30" height="10" fill="#D52B1E"/><rect width="10" height="10" fill="#0039A6"/>'};
+const ban=k=>`<svg viewBox="0 0 30 20" aria-label="${k}">${BAN[k]||'<rect width="30" height="20" fill="#475569"/>'}</svg>`;
+const $=id=>document.getElementById(id);
+function pinta(n,p,b,cant,paises){$(n).textContent=cant;$(p).classList.toggle('cero',!cant);
+  if(b)$(b).innerHTML=Object.entries(paises||{}).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span class="vpais">${ban(k)}${v}</span>`).join('');}
+async function mira(){try{const r=await fetch(S+'/vivos',{cache:'no-store'});if(!r.ok)return;const d=await r.json();
+  pinta('nT','pT',null,d.tienda);pinta('nL','pL','bL',d.landing,d.paises.landing);pinta('nC','pC','bC',d.checkout,d.paises.checkout);}catch(e){}}
+mira();setInterval(mira,5000);
 })();
 </script>
 </body>
