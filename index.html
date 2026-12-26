@@ -161,7 +161,7 @@ if(window.btnPrueba)btnPrueba.onclick=()=>{
 };
 pintar();
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})</script>
 <script>
 // Ventas reales: las lee del servidor de ventas cada 30 segundos (Whop le avisa cada pago).
 const SV="https://metas-claras-ventas.metasclaras.workers.dev";
