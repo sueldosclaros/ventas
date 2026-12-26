@@ -88,6 +88,7 @@
     <span class="vitem"><span class="punto cero" id="pT"></span><span><b id="nT">0</b> en la tienda ahora</span></span>
     <span class="vitem"><span class="punto cero" id="pL"></span><span><b id="nL">0</b> en la landing</span><span id="bL"></span></span>
     <span class="vitem"><span class="punto cero" id="pC"></span><span><b id="nC">0</b> en el checkout</span><span id="bC"></span></span>
+    <span class="vitem vhoy" style="color:#94a3b8;border-top:1px solid #1e293b;padding-top:10px">Hoy entraron <b id="hL" style="color:#e2e8f0">0</b>&nbsp;a la landing y <b id="hC" style="color:#e2e8f0">0</b>&nbsp;al checkout <span id="hB"></span></span>
   </div>
 
   <h2>Resumen general</h2>
@@ -224,7 +225,9 @@ const $=id=>document.getElementById(id);
 function pinta(n,p,b,cant,paises){$(n).textContent=cant;$(p).classList.toggle('cero',!cant);
   if(b)$(b).innerHTML=Object.entries(paises||{}).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span class="vpais">${ban(k)}${v}</span>`).join('');}
 async function mira(){try{const r=await fetch(S+'/vivos',{cache:'no-store'});if(!r.ok)return;const d=await r.json();
-  pinta('nT','pT',null,d.tienda);pinta('nL','pL','bL',d.landing,d.paises.landing);pinta('nC','pC','bC',d.checkout,d.paises.checkout);}catch(e){}}
+  pinta('nT','pT',null,d.tienda);pinta('nL','pL','bL',d.landing,d.paises.landing);pinta('nC','pC','bC',d.checkout,d.paises.checkout);
+  if(d.hoy){$('hL').textContent=d.hoy.landing;$('hC').textContent=d.hoy.checkout;
+    $('hB').innerHTML=Object.entries(d.hoy.paises.landing||{}).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span class="vpais">${ban(k)}${v}</span>`).join('');}}catch(e){}}
 mira();setInterval(mira,5000);
 })();
 </script>
