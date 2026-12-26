@@ -114,17 +114,10 @@ const BANDERAS={
  AR:'<rect width="30" height="20" fill="#74ACDF"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2" fill="#F6B40E"/>'};
 // Bandera dibujada (en la compu Windows el emoji de bandera sale como letras "CO"; así anda sin internet)
 const bandera=p=>`<svg class="bandera" viewBox="0 0 30 20" role="img" aria-label="${PAISES[p]?PAISES[p][1]:p}">${BANDERAS[p]||'<rect width="30" height="20" fill="#475569"/>'}</svg>`;
-const nombres=["Laura Gómez","Carlos Pérez","Ana Martínez","José Rodríguez","María Fernández","Luis Ramírez","Paola Díaz","Andrés Castro"];
+const nombres=[];
 const anuncios=["mcceo · El bono de cada área","mc1do · primer video","mc2co · las 4 áreas"];
-let ventas=[
-  {h:"21:58",n:"Laura Gómez",p:"DO",a:anuncios[0],m:13,hoy:true},
-  {h:"20:14",n:"Carlos Pérez",p:"CO",a:anuncios[1],m:18,hoy:true},
-  {h:"ayer",n:"Ana Martínez",p:"DO",a:anuncios[0],m:13},
-  {h:"ayer",n:"José Rodríguez",p:"MX",a:anuncios[2],m:13},
-  {h:"23/12",n:"María Fernández",p:"DO",a:anuncios[0],m:18},
-  {h:"22/12",n:"Luis Ramírez",p:"PE",a:anuncios[1],m:13},
-];
-const carritos=[{h:"22:31",n:"Paola Díaz",p:"CO",a:anuncios[0]},{h:"19:05",n:"Andrés Castro",p:"DO",a:anuncios[1]}];
+let ventas=[]; // vacío: se llena cuando se conecten las ventas reales
+const carritos=[];
 let por="pais";
 const us=n=>"US$ "+n.toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
 function pintar(){
@@ -135,9 +128,9 @@ function pintar(){
   lista.innerHTML=Object.entries(g).sort((a,b)=>b[1].m-a[1].m).map(([k,x])=>{
     const ini=por==="pais"?bandera(k):"🎬", nom=por==="pais"?PAISES[k][1]:k.split(" · ")[0], dir=por==="pais"?"Todos los productos":k.split(" · ")[1];
     return `<div class="tienda"><div class="arriba"><div class="ini">${ini}</div><div><div class="nom">${nom}</div><div class="dir">${dir}</div></div><span class="flecha">›</span></div>
-      <div class="abajo"><div><div class="v">${x.c}</div><div class="l">Ventas del mes</div></div><div><div class="v">${us(x.m)}</div><div class="l">Ingresos del mes</div></div></div></div>`;}).join("");
-  listaVentas.innerHTML=ventas.map(v=>`<div class="fila"><div class="l1"><span>${bandera(v.p)} ${v.n}</span><span class="monto">${us(v.m)}</span></div><div class="l2">${v.h} · ${v.a}</div></div>`).join("");
-  listaCarritos.innerHTML=carritos.map(c=>`<div class="fila"><div class="l1"><span>${bandera(c.p)} ${c.n}</span><span style="color:#fbbf24">sin pagar</span></div><div class="l2">${c.h} · ${c.a}</div></div>`).join("");
+      <div class="abajo"><div><div class="v">${x.c}</div><div class="l">Ventas del mes</div></div><div><div class="v">${us(x.m)}</div><div class="l">Ingresos del mes</div></div></div></div>`;}).join("")||'<div class="fila"><div class="l2">Todavía no hay ventas.</div></div>';
+  listaVentas.innerHTML=ventas.map(v=>`<div class="fila"><div class="l1"><span>${bandera(v.p)} ${v.n}</span><span class="monto">${us(v.m)}</span></div><div class="l2">${v.h} · ${v.a}</div></div>`).join("")||'<div class="fila"><div class="l2">Todavía no hay ventas.</div></div>';
+  listaCarritos.innerHTML=carritos.map(c=>`<div class="fila"><div class="l1"><span>${bandera(c.p)} ${c.n}</span><span style="color:#fbbf24">sin pagar</span></div><div class="l2">${c.h} · ${c.a}</div></div>`).join("")||'<div class="fila"><div class="l2">Todavía no hay carritos abandonados.</div></div>';
 }
 document.querySelectorAll(".pestanas button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".pestanas button").forEach(x=>x.classList.remove("activa"));b.classList.add("activa");por=b.dataset.por;pintar();});
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("activa"));b.classList.add("activa");
