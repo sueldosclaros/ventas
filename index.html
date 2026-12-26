@@ -192,7 +192,7 @@ async function probar(){
   try{
   est.textContent="Mandando aviso de prueba…";
   const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error("sin servicio de fondo")),4000))]);
-  await r.showNotification("💰 ¡Nueva venta! (prueba)",{body:"Así te va a llegar cada venta.",icon:"icono-192.png",badge:"icono-aviso.png",vibrate:[200,100,200],tag:"prueba"});
+  await r.showNotification("💰 ¡Nueva venta! (prueba)",{body:"Así te va a llegar cada venta.",icon:"icono-192.png",badge:"icono-aviso.png?v=2",vibrate:[200,100,200],tag:"prueba"});
   est.textContent="✅ Aviso mandado. Si no lo ves arriba en el teléfono, mirá el paso de Chrome en el chat.";
   }catch(e){
     try{new Notification("💰 ¡Nueva venta! (prueba)",{body:"Así te va a llegar cada venta.",icon:"icono-192.png"});est.textContent="✅ Aviso mandado (modo simple).";}
