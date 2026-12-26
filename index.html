@@ -168,7 +168,7 @@ const PROD={"libro":"Libro","libro+pack":"Libro + pack","guia":"Guía"};
 function fila(x,t){const d=new Date(t),h=d.toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
   const hoy=new Date();return{h,n:x.nombre,p:x.pais,m:x.monto,a:(x.anuncio||"sin dato de anuncio")+" · "+(PROD[x.producto]||x.producto),hoy:d.toDateString()===hoy.toDateString(),mes:d.getMonth()===hoy.getMonth()&&d.getFullYear()===hoy.getFullYear()};}
 async function traerVentas(){try{const r=await fetch(SV+"/ventas",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
-  ventas=j.ventas.map(x=>fila(x,x.pagado)).filter(v=>v.mes);carritos=j.carritos.map(x=>fila(x,x.creado));pintar();}catch(e){}}
+  const n=j.ventas.length;if(window._nv!==undefined&&n>window._nv&&!document.hidden){try{new Audio("moneda-4.mp3").play()}catch(e){}}window._nv=n;ventas=j.ventas.map(x=>fila(x,x.pagado)).filter(v=>v.mes);carritos=j.carritos.map(x=>fila(x,x.creado));pintar();}catch(e){}}
 traerVentas();setInterval(traerVentas,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)traerVentas();});
 // Anota este teléfono para que le llegue el aviso con sonido aunque la app esté cerrada.
