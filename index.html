@@ -90,7 +90,7 @@
 <section class="pantalla" id="p-ventas"><h2 style="margin-top:0">Ventas</h2><div id="listaVentas"></div></section>
 <section class="pantalla" id="p-metricas"><h2 style="margin-top:0">Métricas</h2><div class="fila"><div class="l2">Acá van los totales por anuncio y por día, para decidir qué apagar o subir.</div></div></section>
 <section class="pantalla" id="p-carritos"><h2 style="margin-top:0">Carritos abandonados</h2><div id="listaCarritos"></div></section>
-<section class="pantalla" id="p-ajustes"><h2 style="margin-top:0">Ajustes</h2><div class="fila"><div class="l1">Avisos de venta</div><div class="l2">El sonido se elige en los ajustes del teléfono: Ajustes → Aplicaciones → esta app → Notificaciones → Sonido → el sonido 11 (moneda-4).</div></div></section>
+<section class="pantalla" id="p-ajustes"><h2 style="margin-top:0">Ajustes</h2><div class="fila"><div class="l1">Avisos en el teléfono</div><div class="l2" id="estAvisos">Tocá el botón para permitir los avisos.</div><button id="btnAvisos" style="margin-top:10px;width:100%;background:#2563eb;color:#fff;border:0;border-radius:10px;padding:12px;font-size:16px;font-weight:600">Activar avisos</button></div><div class="fila"><div class="l1">Avisos de venta</div><div class="l2">El sonido se elige en los ajustes del teléfono: Ajustes → Aplicaciones → esta app → Notificaciones → Sonido → el sonido 11 (moneda-4).</div></div></section>
 
 </div>
 
@@ -145,5 +145,26 @@ if(window.btnPrueba)btnPrueba.onclick=()=>{
 pintar();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+<script>
+(function(){
+const est=document.getElementById("estAvisos"),btn=document.getElementById("btnAvisos");
+function ver(){
+  if(!("Notification" in window)){est.textContent="Este teléfono no deja avisos desde acá. Abrila desde el ícono instalado, con Chrome.";btn.style.display="none";return}
+  const p=Notification.permission;
+  if(p==="granted"){est.textContent="✅ Avisos activados. Tocá el botón para probar uno.";btn.textContent="Probar un aviso"}
+  else if(p==="denied"){est.textContent="Los avisos quedaron bloqueados. Abrí Ajustes del teléfono → Aplicaciones → Ventas → Notificaciones → Permitir. Después volvé y tocá el botón.";btn.textContent="Ya lo permití, probar"}
+  else{est.textContent="Tocá el botón y elegí Permitir.";btn.textContent="Activar avisos"}
+}
+async function probar(){
+  const r=await navigator.serviceWorker.ready;
+  r.showNotification("💰 ¡Nueva venta! (prueba)",{body:"Así te va a llegar cada venta.",icon:"icono-192.png",badge:"icono-192.png",vibrate:[200,100,200],tag:"prueba"});
+}
+btn.onclick=async()=>{
+  if(Notification.permission==="granted"){probar();return}
+  const r=await Notification.requestPermission(); ver(); if(r==="granted")probar();
+};
+ver();
+})();
+</script>
 </body>
 </html>
