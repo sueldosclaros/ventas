@@ -72,7 +72,7 @@
 </style>
 </head>
 <body>
-<div class="aviso" id="aviso"><img src="icono/dolar-alas-amarillas-transparente.png" alt=""><div><b id="avT">💰 ¡Nueva venta!</b><span id="avS"></span></div></div>
+<div class="aviso" id="aviso"><img src="icono/dolar-alas-amarillas-transparente.png" alt=""><div><b id="avT">¡Nueva venta!</b><span id="avS"></span></div></div>
 <div class="app">
 
 <section class="pantalla ver" id="p-inicio">
@@ -119,6 +119,7 @@
 </nav>
 
 <script>
+const BANDERA=p=>{p=String(p||"").toUpperCase();return /^[A-Z]{2}$/.test(p)?String.fromCodePoint(...[...p].map(c=>127397+c.charCodeAt(0)))+" ":""};
 const PAISES={CO:["🇨🇴","Colombia"],DO:["🇩🇴","Dominicana"],BR:["🇧🇷","Brasil"],MX:["🇲🇽","México"],PE:["🇵🇪","Perú"],AR:["🇦🇷","Argentina"]};
 // Bandera como imagen: en la compu (Windows) el emoji de bandera sale como letras "CO"
 const BANDERAS={
@@ -155,7 +156,7 @@ if(window.btnPrueba)btnPrueba.onclick=()=>{
   const d=new Date(),h=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
   const v={h,n:nombres[Math.floor(Math.random()*nombres.length)],p:Math.random()<.6?"DO":"CO",a:anuncios[Math.floor(Math.random()*3)],m:Math.random()<.4?18:13,hoy:true};
   ventas.unshift(v);pintar();
-  avT.textContent="💰 ¡Nueva venta! "+us(v.m); avS.textContent=v.n+" · "+PAISES[v.p][1]+" · "+v.a.split(" · ")[0];
+  avT.textContent=(BANDERA(v.p)||"")+"¡Nueva venta! "+us(v.m); avS.textContent=v.n+" · "+PAISES[v.p][1]+" · "+v.a.split(" · ")[0];
   aviso.classList.add("ver");clearTimeout(aviso._t);aviso._t=setTimeout(()=>aviso.classList.remove("ver"),4000);
 };
 pintar();
@@ -192,10 +193,10 @@ async function probar(){
   try{
   est.textContent="Mandando aviso de prueba…";
   const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error("sin servicio de fondo")),4000))]);
-  await r.showNotification("💰 ¡Nueva venta! (prueba)",{body:"Así te va a llegar cada venta.",icon:"icono-192.png",badge:"aviso-dolar.png",vibrate:[200,100,200],tag:"prueba"});
+  await r.showNotification("🇩🇴 ¡Nueva venta! (prueba)",{body:"Así te va a llegar cada venta.",icon:"aviso-grande.png",badge:"aviso-dolar.png",vibrate:[200,100,200],tag:"prueba"});
   est.textContent="✅ Aviso mandado. Si no lo ves arriba en el teléfono, mirá el paso de Chrome en el chat.";
   }catch(e){
-    try{new Notification("💰 ¡Nueva venta! (prueba)",{body:"Así te va a llegar cada venta.",icon:"icono-192.png"});est.textContent="✅ Aviso mandado (modo simple).";}
+    try{new Notification("🇩🇴 ¡Nueva venta! (prueba)",{body:"Así te va a llegar cada venta.",icon:"aviso-grande.png"});est.textContent="✅ Aviso mandado (modo simple).";}
     catch(e2){est.textContent="❌ No salió el aviso: "+(e.message||e)+" / "+(e2.message||e2);}
   }
 }
