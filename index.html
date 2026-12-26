@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020617">
+<title>Ventas</title>
+<link rel="icon" href="icono/dolar-alas-amarillas-transparente.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#020617;color:#f1f5f9;font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  .app{max-width:430px;margin:0 auto;min-height:100vh;padding:24px 16px 96px;position:relative}
+  h1{font-size:30px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .sub{color:#94a3b8;font-size:17px;margin-top:6px}
+  .marca{background:#0f172a;border:1px solid #1e293b;border-radius:16px;margin-top:22px;overflow:hidden}
+  .marca-arriba{display:flex;align-items:center;gap:14px;padding:16px;border-bottom:1px solid #1e293b}
+  .marca-arriba img{width:52px;height:52px;object-fit:contain}
+  .marca .nom{font-size:20px;font-weight:700}.marca .dir{color:#94a3b8;font-size:15px;margin-top:2px}
+  .marca-abajo{padding:16px;color:#cbd5e1;font-size:16px;line-height:1.45}
+  h2{font-size:22px;font-weight:700;margin:28px 0 14px}
+  .grilla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .caja{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:16px 16px 18px;text-align:center;position:relative}
+  .caja .cuando{position:absolute;left:16px;top:18px;font-size:13px;letter-spacing:1.5px;color:#94a3b8;font-weight:600}
+  .caja .ico{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center}
+  .caja .ico svg{width:18px;height:18px}
+  .caja .que{margin-top:46px;color:#cbd5e1;font-size:16px}
+  .caja .num{font-size:28px;font-weight:700;margin-top:4px}
+  .verde{background:#052e16;color:#4ade80}.azul{background:#172554;color:#93c5fd}
+  .naranja{background:#431407;color:#fbbf24}.violeta{background:#3b0764;color:#c084fc}
+  .nota{color:#94a3b8;font-size:14px;margin-top:12px}
+  .tienda{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:16px;margin-bottom:12px}
+  .tienda .arriba{display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid #1e293b}
+  .ini{width:42px;height:42px;border-radius:10px;background:#1e293b;display:grid;place-items:center;font-size:22px}
+  .bandera{width:22px;height:15px;object-fit:cover;border-radius:2px;vertical-align:-2px;margin-right:4px}
+  .ini .bandera{width:30px;height:20px;margin:0}
+  .tienda .nom{font-size:18px;font-weight:600}
+  .tienda .dir{color:#94a3b8;font-size:14px;margin-top:2px}
+  .flecha{margin-left:auto;color:#64748b;font-size:22px}
+  .tienda .abajo{display:grid;grid-template-columns:1fr 1fr;padding-top:12px}
+  .tienda .abajo div+div{border-left:1px solid #1e293b;padding-left:14px}
+  .tienda .v{font-size:20px;font-weight:700}.tienda .l{color:#94a3b8;font-size:14px;margin-top:2px}
+  .pestanas{display:flex;gap:8px;margin-bottom:14px}
+  .pestanas button{flex:1;background:#0f172a;border:1px solid #1e293b;color:#94a3b8;border-radius:10px;padding:9px;font-size:15px;font-weight:600}
+  .pestanas button.activa{background:#2563eb;border-color:#2563eb;color:#fff}
+  nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#0b1222;border-top:1px solid #1e293b;display:flex;padding:8px 0 10px}
+  nav button{flex:1;background:none;border:0;color:#94a3b8;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav button svg{width:26px;height:26px}
+  nav button.activa{color:#3b82f6;font-weight:600}
+  .pantalla{display:none}.pantalla.ver{display:block}
+  .fila{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:14px;margin-bottom:10px}
+  .fila .l1{display:flex;justify-content:space-between;font-weight:600;font-size:16px}
+  .fila .l2{color:#94a3b8;font-size:14px;margin-top:4px}
+  .monto{color:#34d399}
+  .aviso{position:fixed;top:12px;left:50%;transform:translate(-50%,-140%);width:calc(100% - 24px);max-width:406px;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;transition:transform .35s;z-index:9;box-shadow:0 10px 30px #0008}
+  .aviso.ver{transform:translate(-50%,0)}
+  .aviso img{width:40px;height:40px}
+  .aviso b{display:block}.aviso span{color:#cbd5e1;font-size:14px}
+  .prueba{width:100%;margin-top:6px;background:#1e293b;border:1px dashed #475569;color:#cbd5e1;border-radius:12px;padding:12px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="aviso" id="aviso"><img src="icono/dolar-alas-amarillas-transparente.png" alt=""><div><b id="avT">💰 ¡Nueva venta!</b><span id="avS"></span></div></div>
+<div class="app">
+
+<section class="pantalla ver" id="p-inicio">
+  <h1>Hola <span>👋</span></h1>
+  <div class="sub">Tus ventas, al momento</div>
+
+  <div class="marca">
+    <div class="marca-arriba"><img src="icono/dolar-alas-amarillas-transparente.png" alt=""><div><div class="nom">Tus ventas</div><div class="dir">Todos tus productos</div></div></div>
+    <div class="marca-abajo">Cada venta te avisa en el teléfono con el sonido de monedas. Acá ves quién compró, de qué país y de qué anuncio vino.</div>
+  </div>
+
+  <h2>Resumen general</h2>
+  <div class="grilla">
+    <div class="caja"><span class="cuando">HOY</span><span class="ico verde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg></span><div class="que">Ventas</div><div class="num" id="hoyV">0</div></div>
+    <div class="caja"><span class="cuando">HOY</span><span class="ico azul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span><div class="que">Ingresos</div><div class="num" id="hoyI">US$ 0</div></div>
+    <div class="caja"><span class="cuando">ESTE MES</span><span class="ico naranja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><div class="que">Ventas</div><div class="num" id="mesV">0</div></div>
+    <div class="caja"><span class="cuando">ESTE MES</span><span class="ico violeta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><div class="que">Ingresos</div><div class="num" id="mesI">US$ 0</div></div>
+  </div>
+
+  <h2>Tus ventas por…</h2>
+  <div class="pestanas"><button class="activa" data-por="pais">País</button><button data-por="anuncio">Anuncio</button></div>
+  <div id="lista"></div>
+</section>
+
+<section class="pantalla" id="p-ventas"><h2 style="margin-top:0">Ventas</h2><div id="listaVentas"></div></section>
+<section class="pantalla" id="p-metricas"><h2 style="margin-top:0">Métricas</h2><div class="fila"><div class="l2">Acá van los totales por anuncio y por día, para decidir qué apagar o subir.</div></div></section>
+<section class="pantalla" id="p-carritos"><h2 style="margin-top:0">Carritos abandonados</h2><div id="listaCarritos"></div></section>
+<section class="pantalla" id="p-ajustes"><h2 style="margin-top:0">Ajustes</h2><div class="fila"><div class="l1">Avisos de venta</div><div class="l2">El sonido se elige en los ajustes del teléfono: Ajustes → Aplicaciones → esta app → Notificaciones → Sonido → el sonido 11 (moneda-4).</div></div></section>
+
+</div>
+
+<nav>
+  <button class="activa" data-p="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button data-p="ventas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11L21 7H6"/></svg>Ventas</button>
+  <button data-p="metricas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 20V12M10 20V6M15 20v-9M20 20V4"/></svg>Métricas</button>
+  <button data-p="carritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18l-2 11H5z"/><path d="M8 9l4-6 4 6"/><circle cx="12" cy="14.5" r="1.5"/></svg>Carritos</button>
+  <button data-p="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ajustes</button>
+</nav>
+
+<script>
+const PAISES={CO:["🇨🇴","Colombia"],DO:["🇩🇴","Dominicana"],BR:["🇧🇷","Brasil"],MX:["🇲🇽","México"],PE:["🇵🇪","Perú"],AR:["🇦🇷","Argentina"]};
+// Bandera como imagen: en la compu (Windows) el emoji de bandera sale como letras "CO"
+const BANDERAS={
+ CO:'<rect width="30" height="10" fill="#FCD116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#CE1126"/>',
+ DO:'<rect width="30" height="20" fill="#fff"/><rect width="13" height="8" fill="#002D62"/><rect x="17" width="13" height="8" fill="#CE1126"/><rect y="12" width="13" height="8" fill="#CE1126"/><rect x="17" y="12" width="13" height="8" fill="#002D62"/>',
+ BR:'<rect width="30" height="20" fill="#009C3B"/><polygon points="15,2 28,10 15,18 2,10" fill="#FFDF00"/><circle cx="15" cy="10" r="4.5" fill="#002776"/>',
+ MX:'<rect width="10" height="20" fill="#006847"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE1126"/><circle cx="15" cy="10" r="2" fill="#8B5A2B"/>',
+ PE:'<rect width="10" height="20" fill="#D91023"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#D91023"/>',
+ AR:'<rect width="30" height="20" fill="#74ACDF"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2" fill="#F6B40E"/>'};
+// Bandera dibujada (en la compu Windows el emoji de bandera sale como letras "CO"; así anda sin internet)
+const bandera=p=>`<svg class="bandera" viewBox="0 0 30 20" role="img" aria-label="${PAISES[p]?PAISES[p][1]:p}">${BANDERAS[p]||'<rect width="30" height="20" fill="#475569"/>'}</svg>`;
+const nombres=["Laura Gómez","Carlos Pérez","Ana Martínez","José Rodríguez","María Fernández","Luis Ramírez","Paola Díaz","Andrés Castro"];
+const anuncios=["mcceo · El bono de cada área","mc1do · primer video","mc2co · las 4 áreas"];
+let ventas=[
+  {h:"21:58",n:"Laura Gómez",p:"DO",a:anuncios[0],m:13,hoy:true},
+  {h:"20:14",n:"Carlos Pérez",p:"CO",a:anuncios[1],m:18,hoy:true},
+  {h:"ayer",n:"Ana Martínez",p:"DO",a:anuncios[0],m:13},
+  {h:"ayer",n:"José Rodríguez",p:"MX",a:anuncios[2],m:13},
+  {h:"23/12",n:"María Fernández",p:"DO",a:anuncios[0],m:18},
+  {h:"22/12",n:"Luis Ramírez",p:"PE",a:anuncios[1],m:13},
+];
+const carritos=[{h:"22:31",n:"Paola Díaz",p:"CO",a:anuncios[0]},{h:"19:05",n:"Andrés Castro",p:"DO",a:anuncios[1]}];
+let por="pais";
+const us=n=>"US$ "+n.toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
+function pintar(){
+  const hoy=ventas.filter(v=>v.hoy);
+  hoyV.textContent=hoy.length; hoyI.textContent=us(hoy.reduce((s,v)=>s+v.m,0));
+  mesV.textContent=ventas.length; mesI.textContent=us(ventas.reduce((s,v)=>s+v.m,0));
+  const g={}; ventas.forEach(v=>{const k=por==="pais"?v.p:v.a;(g[k]=g[k]||{c:0,m:0});g[k].c++;g[k].m+=v.m;});
+  lista.innerHTML=Object.entries(g).sort((a,b)=>b[1].m-a[1].m).map(([k,x])=>{
+    const ini=por==="pais"?bandera(k):"🎬", nom=por==="pais"?PAISES[k][1]:k.split(" · ")[0], dir=por==="pais"?"Todos los productos":k.split(" · ")[1];
+    return `<div class="tienda"><div class="arriba"><div class="ini">${ini}</div><div><div class="nom">${nom}</div><div class="dir">${dir}</div></div><span class="flecha">›</span></div>
+      <div class="abajo"><div><div class="v">${x.c}</div><div class="l">Ventas del mes</div></div><div><div class="v">${us(x.m)}</div><div class="l">Ingresos del mes</div></div></div></div>`;}).join("");
+  listaVentas.innerHTML=ventas.map(v=>`<div class="fila"><div class="l1"><span>${bandera(v.p)} ${v.n}</span><span class="monto">${us(v.m)}</span></div><div class="l2">${v.h} · ${v.a}</div></div>`).join("");
+  listaCarritos.innerHTML=carritos.map(c=>`<div class="fila"><div class="l1"><span>${bandera(c.p)} ${c.n}</span><span style="color:#fbbf24">sin pagar</span></div><div class="l2">${c.h} · ${c.a}</div></div>`).join("");
+}
+document.querySelectorAll(".pestanas button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".pestanas button").forEach(x=>x.classList.remove("activa"));b.classList.add("activa");por=b.dataset.por;pintar();});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("activa"));b.classList.add("activa");
+  document.querySelectorAll(".pantalla").forEach(s=>s.classList.remove("ver"));document.getElementById("p-"+b.dataset.p).classList.add("ver");scrollTo(0,0);});
+if(window.btnPrueba)btnPrueba.onclick=()=>{
+  const d=new Date(),h=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  const v={h,n:nombres[Math.floor(Math.random()*nombres.length)],p:Math.random()<.6?"DO":"CO",a:anuncios[Math.floor(Math.random()*3)],m:Math.random()<.4?18:13,hoy:true};
+  ventas.unshift(v);pintar();
+  avT.textContent="💰 ¡Nueva venta! "+us(v.m); avS.textContent=v.n+" · "+PAISES[v.p][1]+" · "+v.a.split(" · ")[0];
+  aviso.classList.add("ver");clearTimeout(aviso._t);aviso._t=setTimeout(()=>aviso.classList.remove("ver"),4000);
+};
+pintar();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+</body>
+</html>
