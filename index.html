@@ -132,8 +132,8 @@ const BANDERAS={
 const bandera=p=>`<svg class="bandera" viewBox="0 0 30 20" role="img" aria-label="${PAISES[p]?PAISES[p][1]:p}">${BANDERAS[p]||'<rect width="30" height="20" fill="#475569"/>'}</svg>`;
 const nombres=[];
 const anuncios=["mcceo · El bono de cada área","mc1do · primer video","mc2co · las 4 áreas"];
-let ventas=[]; // vacío: se llena cuando se conecten las ventas reales
-const carritos=[];
+let ventas=[]; // ventas reales del mes, las trae el servidor de ventas
+let carritos=[];
 let por="pais";
 const us=n=>"US$ "+n.toLocaleString("es-AR",{minimumFractionDigits:2,maximumFractionDigits:2});
 function pintar(){
@@ -142,7 +142,7 @@ function pintar(){
   mesV.textContent=ventas.length; mesI.textContent=us(ventas.reduce((s,v)=>s+v.m,0));
   const g={}; ventas.forEach(v=>{const k=por==="pais"?v.p:v.a;(g[k]=g[k]||{c:0,m:0});g[k].c++;g[k].m+=v.m;});
   lista.innerHTML=Object.entries(g).sort((a,b)=>b[1].m-a[1].m).map(([k,x])=>{
-    const ini=por==="pais"?bandera(k):"🎬", nom=por==="pais"?PAISES[k][1]:k.split(" · ")[0], dir=por==="pais"?"Todos los productos":k.split(" · ")[1];
+    const ini=por==="pais"?bandera(k):"🎬", nom=por==="pais"?(PAISES[k]?PAISES[k][1]:(k||"Sin país")):k.split(" · ")[0], dir=por==="pais"?"Todos los productos":(k.split(" · ")[1]||"");
     return `<div class="tienda"><div class="arriba"><div class="ini">${ini}</div><div><div class="nom">${nom}</div><div class="dir">${dir}</div></div><span class="flecha">›</span></div>
       <div class="abajo"><div><div class="v">${x.c}</div><div class="l">Ventas del mes</div></div><div><div class="v">${us(x.m)}</div><div class="l">Ingresos del mes</div></div></div></div>`;}).join("")||'<div class="fila"><div class="l2">Todavía no hay ventas.</div></div>';
   listaVentas.innerHTML=ventas.map(v=>`<div class="fila"><div class="l1"><span>${bandera(v.p)} ${v.n}</span><span class="monto">${us(v.m)}</span></div><div class="l2">${v.h} · ${v.a}</div></div>`).join("")||'<div class="fila"><div class="l2">Todavía no hay ventas.</div></div>';
@@ -161,6 +161,23 @@ if(window.btnPrueba)btnPrueba.onclick=()=>{
 pintar();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>
+<script>
+// Ventas reales: las lee del servidor de ventas cada 30 segundos (Whop le avisa cada pago).
+const SV="https://metas-claras-ventas.metasclaras.workers.dev";
+const PROD={"libro":"Libro","libro+pack":"Libro + pack","guia":"Guía"};
+function fila(x,t){const d=new Date(t),h=d.toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"});
+  const hoy=new Date();return{h,n:x.nombre,p:x.pais,m:x.monto,a:(x.anuncio||"sin dato de anuncio")+" · "+(PROD[x.producto]||x.producto),hoy:d.toDateString()===hoy.toDateString(),mes:d.getMonth()===hoy.getMonth()&&d.getFullYear()===hoy.getFullYear()};}
+async function traerVentas(){try{const r=await fetch(SV+"/ventas",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+  ventas=j.ventas.map(x=>fila(x,x.pagado)).filter(v=>v.mes);carritos=j.carritos.map(x=>fila(x,x.creado));pintar();}catch(e){}}
+traerVentas();setInterval(traerVentas,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)traerVentas();});
+// Anota este teléfono para que le llegue el aviso con sonido aunque la app esté cerrada.
+async function anotarTelefono(){try{if(Notification.permission!=="granted")return;const reg=await navigator.serviceWorker.ready;
+  const k=(await (await fetch(SV+"/clave")).json()).clave;const b=atob(k.replace(/-/g,"+").replace(/_/g,"/"));const clave=Uint8Array.from(b,c=>c.charCodeAt(0));
+  let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:clave});
+  await fetch(SV+"/suscribir",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({endpoint:s.endpoint})});}catch(e){}}
+anotarTelefono();
+</script>
 <script>
 (function(){
 const est=document.getElementById("estAvisos"),btn=document.getElementById("btnAvisos");
@@ -184,7 +201,7 @@ async function probar(){
 }
 btn.onclick=async()=>{
   if(Notification.permission==="granted"){probar();return}
-  const r=await Notification.requestPermission(); ver(); if(r==="granted")probar();
+  const r=await Notification.requestPermission(); ver(); if(r==="granted"){probar();anotarTelefono();}
 };
 ver();
 })();
