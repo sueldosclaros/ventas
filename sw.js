@@ -1,4 +1,4 @@
-const C="ventas-v13";
+const C="ventas-v14";
 const TR=[[/os dois vendem o mesmo/gi,"los dos venden lo mismo"],[/\bBR\b/g,"Brasil"]];const es=s=>TR.reduce((a,[r,n])=>a.replace(r,n),String(s||""));
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","manifest.json","icono-192.png","aviso-dolar.png","aviso-grande.png","icono/dolar-alas-amarillas-transparente.png"])).then(()=>self.skipWaiting())));
 self.addEventListener("fetch",e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));
