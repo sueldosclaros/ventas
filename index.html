@@ -120,9 +120,10 @@
 
 <script>
 const BANDERA=p=>{p=String(p||"").toUpperCase();return /^[A-Z]{2}$/.test(p)?String.fromCodePoint(...[...p].map(c=>127397+c.charCodeAt(0)))+" ":""};
-const PAISES={CO:["🇨🇴","Colombia"],DO:["🇩🇴","Dominicana"],BR:["🇧🇷","Brasil"],MX:["🇲🇽","México"],PE:["🇵🇪","Perú"],AR:["🇦🇷","Argentina"],PH:["🇵🇭","Filipinas"]};
+const PAISES={CO:["🇨🇴","Colombia"],PA:["🇵🇦","Panamá"],DO:["🇩🇴","Dominicana"],BR:["🇧🇷","Brasil"],MX:["🇲🇽","México"],PE:["🇵🇪","Perú"],AR:["🇦🇷","Argentina"],PH:["🇵🇭","Filipinas"]};
 // Bandera como imagen: en la compu (Windows) el emoji de bandera sale como letras "CO"
 const BANDERAS={
+ PA:'<rect width="30" height="20" fill="#fff"/><rect x="15" width="15" height="10" fill="#DA121A"/><rect y="10" width="15" height="10" fill="#072357"/><polygon points="7.50,2.00 8.17,4.07 10.35,4.07 8.59,5.35 9.26,7.43 7.50,6.15 5.74,7.43 6.41,5.35 4.65,4.07 6.83,4.07" fill="#072357"/><polygon points="22.50,12.00 23.17,14.07 25.35,14.07 23.59,15.35 24.26,17.43 22.50,16.15 20.74,17.43 21.41,15.35 19.65,14.07 21.83,14.07" fill="#DA121A"/>',
  CO:'<rect width="30" height="10" fill="#FCD116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#CE1126"/>',
  DO:'<rect width="30" height="20" fill="#fff"/><rect width="13" height="8" fill="#002D62"/><rect x="17" width="13" height="8" fill="#CE1126"/><rect y="12" width="13" height="8" fill="#CE1126"/><rect x="17" y="12" width="13" height="8" fill="#002D62"/>',
  BR:'<rect width="30" height="20" fill="#009C3B"/><polygon points="15,2 28,10 15,18 2,10" fill="#FFDF00"/><circle cx="15" cy="10" r="4.5" fill="#002776"/>',
@@ -230,7 +231,7 @@ PY:'<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fil
 BO:'<rect width="30" height="20" fill="#F9E300"/><rect width="30" height="6.67" fill="#D52B1E"/><rect y="13.33" width="30" height="6.67" fill="#007934"/>',
 VE:'<rect width="30" height="20" fill="#00247D"/><rect width="30" height="6.67" fill="#FFCC00"/><rect y="13.33" width="30" height="6.67" fill="#CF142B"/>',
 GT:'<rect width="10" height="20" fill="#4997D0"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#4997D0"/>',
-PA:'<rect width="30" height="20" fill="#fff"/><rect x="15" width="15" height="10" fill="#D21034"/><rect y="10" width="15" height="10" fill="#005293"/>',
+PA:'<rect width="30" height="20" fill="#fff"/><rect x="15" width="15" height="10" fill="#DA121A"/><rect y="10" width="15" height="10" fill="#072357"/><polygon points="7.50,2.00 8.17,4.07 10.35,4.07 8.59,5.35 9.26,7.43 7.50,6.15 5.74,7.43 6.41,5.35 4.65,4.07 6.83,4.07" fill="#072357"/><polygon points="22.50,12.00 23.17,14.07 25.35,14.07 23.59,15.35 24.26,17.43 22.50,16.15 20.74,17.43 21.41,15.35 19.65,14.07 21.83,14.07" fill="#DA121A"/>',
 CR:'<rect width="30" height="20" fill="#002B7F"/><rect y="3.33" width="30" height="13.33" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#CE1126"/>',
 PT:'<rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="3.5" fill="#FFCC00"/>',
 PH:'<rect width="30" height="10" fill="#0038A8"/><rect y="10" width="30" height="10" fill="#CE1126"/><polygon points="0,0 17.3,10 0,20" fill="#fff"/><circle cx="5.8" cy="10" r="2.3" fill="#FCD116"/>'};
