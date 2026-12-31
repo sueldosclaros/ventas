@@ -99,8 +99,7 @@
     <div class="caja"><span class="cuando">ESTE MES</span><span class="ico violeta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><div class="que">Ingresos</div><div class="num" id="mesI">US$ 0</div></div>
   </div>
 
-  <h2>Tus ventas por…</h2>
-  <div class="pestanas"><button class="activa" data-por="pais">País</button><button data-por="anuncio">Anuncio</button></div>
+  <h2>Tus ventas por país</h2>
   <div id="lista"></div>
 </section>
 
@@ -146,7 +145,7 @@ function pintar(){
   const g={}; ventas.forEach(v=>{const k=por==="pais"?v.p:v.a;(g[k]=g[k]||{c:0,m:0});g[k].c++;g[k].m+=v.m;});
   lista.innerHTML=Object.entries(g).sort((a,b)=>b[1].m-a[1].m).map(([k,x])=>{
     const ini=por==="pais"?bandera(k):"🎬", nom=por==="pais"?(PAISES[k]?PAISES[k][1]:(k||"Sin país")):k.split(" · ")[0], dir=por==="pais"?"Todos los productos":(k.split(" · ")[1]||"");
-    return `<div class="tienda"><div class="arriba"><div class="ini">${ini}</div><div><div class="nom">${nom}</div><div class="dir">${dir}</div></div><span class="flecha">›</span></div>
+    return `<div class="tienda"><div class="arriba"><div class="ini">${ini}</div><div><div class="nom">${nom}</div><div class="dir">${dir}</div></div></div>
       <div class="abajo"><div><div class="v">${x.c}</div><div class="l">Ventas del mes</div></div><div><div class="v">${us(x.m)}</div><div class="l">Ingresos del mes</div></div></div></div>`;}).join("")||'<div class="fila"><div class="l2">Todavía no hay ventas.</div></div>';
   listaVentas.innerHTML=ventas.map(v=>`<div class="fila"><div class="l1"><span>${bandera(v.p)} ${v.n}</span><span class="monto">${us(v.m)}</span></div><div class="l2">${v.h} · ${v.a}</div></div>`).join("")||'<div class="fila"><div class="l2">Todavía no hay ventas.</div></div>';
   listaCarritos.innerHTML=carritos.map(c=>`<div class="fila"><div class="l1"><span>${bandera(c.p)} ${c.n}</span><span style="color:#fbbf24">sin pagar</span></div><div class="l2">${c.h} · ${c.a}</div></div>`).join("")||'<div class="fila"><div class="l2">Todavía no hay carritos abandonados.</div></div>';
