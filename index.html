@@ -85,11 +85,7 @@
   </div>
 
   <div class="vivos">
-    <span class="vitem"><span class="punto cero" id="pT"></span><span><b id="nT">0</b> en la tienda ahora</span></span>
-    <span class="vitem"><span class="punto cero" id="pL"></span><span><b id="nL">0</b> en la landing</span><span id="bL"></span></span>
-    <span class="vitem"><span class="punto cero" id="pC"></span><span><b id="nC">0</b> en el checkout</span><span id="bC"></span></span>
-    <div class="vhoy" style="color:#94a3b8;border-top:1px solid #1e293b;padding-top:10px;line-height:1.5">Hoy entraron <b id="hL" style="color:#e2e8f0">0</b> a la landing y <b id="hC" style="color:#e2e8f0">0</b> al checkout <span id="hB"></span></div>
-    <div id="vSitios" style="color:#94a3b8;border-top:1px solid #1e293b;padding-top:10px;line-height:1.7"></div>
+    <div id="vSitios"></div>
   </div>
 
   <h2>Resumen general</h2>
@@ -239,17 +235,14 @@ PH:'<rect width="30" height="10" fill="#0038A8"/><rect y="10" width="30" height=
 // País sin dibujo: se muestran sus 2 letras en el cuadrito (nunca un cuadro gris vacío)
 const ban=k=>BAN[k]?`<svg viewBox="0 0 30 20" aria-label="${k}">${BAN[k]}</svg>`:`<svg viewBox="0 0 30 20" aria-label="${k}"><rect width="30" height="20" rx="2" fill="#475569"/><text x="15" y="14.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" font-family="sans-serif">${String(k||'?').slice(0,2)}</text></svg>`;
 const $=id=>document.getElementById(id);
-function pinta(n,p,b,cant,paises){$(n).textContent=cant;$(p).classList.toggle('cero',!cant);
-  if(b)$(b).innerHTML=Object.entries(paises||{}).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span class="vpais">${ban(k)}${v}</span>`).join('');}
 async function mira(){try{const r=await fetch(S+'/vivos',{cache:'no-store'});if(!r.ok)return;const d=await r.json();
-  pinta('nT','pT',null,d.tienda);pinta('nL','pL','bL',d.landing,d.paises.landing);pinta('nC','pC','bC',d.checkout,d.paises.checkout);
-  if(d.hoy){$('hL').textContent=d.hoy.landing;$('hC').textContent=d.hoy.checkout;
-    $('hB').innerHTML=Object.entries(d.hoy.paises.landing||{}).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span class="vpais">${ban(k)}${v}</span>`).join('');}
   /* Desde el 2/1/2027: visitas de cada página aparte (solo Panamá y Filipinas). */
   const SIT=[['pa','PA','Sueldos Claros Panamá'],['ph','PH','Salary Clarity Filipinas']];
   const hs=(d.hoy&&d.hoy.sitios)||{},vs=d.sitios||{};
-  $('vSitios').innerHTML='<b style="color:#e2e8f0">Por página, hoy</b>'+SIT.map(([k,pa,nom])=>{const h=hs[k]||{landing:0,checkout:0},v=vs[k]||{landing:0,checkout:0};
-    return `<div style="margin-top:6px"><span class="vpais" style="margin-left:0">${ban(pa)}</span> ${nom}<br>landing <b style="color:#e2e8f0">${h.landing}</b> · checkout <b style="color:#e2e8f0">${h.checkout}</b>${(v.landing+v.checkout)?` <span style="color:#22c55e">· ahora ${v.landing+v.checkout}</span>`:''}</div>`;}).join('');
+  /* 2/1/2027: cada país con su punto verde (hay alguien ahora) o gris (no hay nadie). La bandera dice cuántos hay ahora. */
+  const filaV=(ahora,hoy,txt)=>`<div class="vitem" style="margin-left:4px"><span class="punto${ahora?'':' cero'}"></span><span><b>${hoy}</b> ${txt}${ahora?` <span style="color:#22c55e">· ${ahora} ahora</span>`:''}</span></div>`;
+  $('vSitios').innerHTML=SIT.map(([k,pa,nom],i)=>{const h=hs[k]||{landing:0,checkout:0},v=vs[k]||{landing:0,checkout:0},n=v.landing+v.checkout;
+    return `<div style="display:flex;flex-direction:column;gap:8px${i?';border-top:1px solid #1e293b;padding-top:10px;margin-top:10px':''}"><div style="display:flex;align-items:center;gap:8px"><span class="vpais" style="margin-left:0">${ban(pa)}<b style="font-size:17px${n?';color:#22c55e':''}">${n}</b></span><b style="color:#e2e8f0">${nom}</b></div>${filaV(v.landing,h.landing,'entraron hoy a la landing')}${filaV(v.checkout,h.checkout,'entraron hoy al checkout')}</div>`;}).join('');
   }catch(e){}}
 mira();setInterval(mira,5000);
 })();
