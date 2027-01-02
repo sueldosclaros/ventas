@@ -89,6 +89,7 @@
     <span class="vitem"><span class="punto cero" id="pL"></span><span><b id="nL">0</b> en la landing</span><span id="bL"></span></span>
     <span class="vitem"><span class="punto cero" id="pC"></span><span><b id="nC">0</b> en el checkout</span><span id="bC"></span></span>
     <div class="vhoy" style="color:#94a3b8;border-top:1px solid #1e293b;padding-top:10px;line-height:1.5">Hoy entraron <b id="hL" style="color:#e2e8f0">0</b> a la landing y <b id="hC" style="color:#e2e8f0">0</b> al checkout <span id="hB"></span></div>
+    <div id="vSitios" style="color:#94a3b8;border-top:1px solid #1e293b;padding-top:10px;line-height:1.7"></div>
   </div>
 
   <h2>Resumen general</h2>
@@ -243,7 +244,13 @@ function pinta(n,p,b,cant,paises){$(n).textContent=cant;$(p).classList.toggle('c
 async function mira(){try{const r=await fetch(S+'/vivos',{cache:'no-store'});if(!r.ok)return;const d=await r.json();
   pinta('nT','pT',null,d.tienda);pinta('nL','pL','bL',d.landing,d.paises.landing);pinta('nC','pC','bC',d.checkout,d.paises.checkout);
   if(d.hoy){$('hL').textContent=d.hoy.landing;$('hC').textContent=d.hoy.checkout;
-    $('hB').innerHTML=Object.entries(d.hoy.paises.landing||{}).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span class="vpais">${ban(k)}${v}</span>`).join('');}}catch(e){}}
+    $('hB').innerHTML=Object.entries(d.hoy.paises.landing||{}).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<span class="vpais">${ban(k)}${v}</span>`).join('');}
+  /* Desde el 2/1/2027: visitas de cada página aparte (solo Panamá y Filipinas). */
+  const SIT=[['pa','PA','Sueldos Claros Panamá'],['ph','PH','Salary Clarity Filipinas']];
+  const hs=(d.hoy&&d.hoy.sitios)||{},vs=d.sitios||{};
+  $('vSitios').innerHTML='<b style="color:#e2e8f0">Por página, hoy</b>'+SIT.map(([k,pa,nom])=>{const h=hs[k]||{landing:0,checkout:0},v=vs[k]||{landing:0,checkout:0};
+    return `<div style="margin-top:6px"><span class="vpais" style="margin-left:0">${ban(pa)}</span> ${nom}<br>landing <b style="color:#e2e8f0">${h.landing}</b> · checkout <b style="color:#e2e8f0">${h.checkout}</b>${(v.landing+v.checkout)?` <span style="color:#22c55e">· ahora ${v.landing+v.checkout}</span>`:''}</div>`;}).join('');
+  }catch(e){}}
 mira();setInterval(mira,5000);
 })();
 </script>
